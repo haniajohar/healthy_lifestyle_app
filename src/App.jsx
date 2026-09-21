@@ -7,6 +7,9 @@ import HabitTracker from './components/HabitTracker';
 import SuperfoodsGuide from './components/SuperfoodsGuide';
 import AiConsultantModal from './components/AiConsultantModal';
 import ProfileModal from './components/ProfileModal';
+import BioHackModal from './components/BioHackModal';
+import BiomechanicsModal from './components/BiomechanicsModal';
+import QuickPresetBar from './components/QuickPresetBar';
 
 import { fetchWeatherData } from './services/weatherService';
 import { calculatePrayerTimes } from './services/prayerService';
@@ -21,27 +24,28 @@ import {
   User,
   MapPin,
   Clock,
-  ArrowRight,
   ShieldCheck,
-  CheckCircle2
+  CheckCircle2,
+  Zap,
+  Activity
 } from 'lucide-react';
 
 export default function App() {
   // 1. User Profile State (persisted in localStorage)
   const [profile, setProfile] = useState(() => {
-    const saved = localStorage.getItem('mizan_profile_v2');
+    const saved = localStorage.getItem('mizan_profile_v3');
     if (saved) {
       try {
         return JSON.parse(saved);
       } catch (e) {}
     }
     return {
-      age: 26,
+      age: 28,
       gender: 'male',
-      city: 'Mecca',
-      country: 'Saudi Arabia',
-      lat: 21.3891,
-      lon: 39.8579
+      city: 'Cairo',
+      country: 'Egypt',
+      lat: 30.0444,
+      lon: 31.2357
     };
   });
 
@@ -49,6 +53,8 @@ export default function App() {
   const [activeTab, setActiveTab] = useState('schedule');
   const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [aiModalOpen, setAiModalOpen] = useState(false);
+  const [bioHackModalOpen, setBioHackModalOpen] = useState(false);
+  const [biomechanicsModalOpen, setBiomechanicsModalOpen] = useState(false);
 
   // 3. Environmental & Schedule States
   const [weather, setWeather] = useState(null);
@@ -72,7 +78,7 @@ export default function App() {
 
   // Persist Profile
   useEffect(() => {
-    localStorage.setItem('mizan_profile_v2', JSON.stringify(profile));
+    localStorage.setItem('mizan_profile_v3', JSON.stringify(profile));
   }, [profile]);
 
   // Persist Completed Schedule
@@ -138,45 +144,27 @@ export default function App() {
       />
 
       {/* Main Container */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
         
+        {/* Quick Profile Presets Bar (Instant 1-Click Testing) */}
+        <div className="mb-6">
+          <QuickPresetBar
+            currentProfile={profile}
+            onSelectPreset={(newProf) => setProfile(newProf)}
+            onOpenCustomModal={() => setProfileModalOpen(true)}
+          />
+        </div>
+
         {loading ? (
           <div className="min-h-[60vh] flex flex-col items-center justify-center space-y-4">
             <div className="w-12 h-12 rounded-full border-4 border-emerald-500/20 border-t-emerald-400 animate-spin" />
             <p className="text-sm text-slate-400 animate-pulse">
-              Measuring local environmental conditions and generating your custom daily schedule...
+              Measuring local coordinates & microclimate in {profile.city}...
             </p>
           </div>
         ) : (
           <div className="space-y-8">
             
-            {/* Quick Profile Modifier Bar */}
-            <div className="p-4 rounded-2xl bg-slate-900/80 border border-white/10 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-2.5 text-xs text-slate-300">
-                <span className="font-semibold text-emerald-400 flex items-center space-x-1">
-                  <User className="w-3.5 h-3.5" />
-                  <span>Profile Active:</span>
-                </span>
-                <span className="px-2.5 py-1 rounded-lg bg-slate-800 border border-white/10 font-bold text-white">
-                  {profile.age} Years Old
-                </span>
-                <span className="px-2.5 py-1 rounded-lg bg-slate-800 border border-white/10 font-bold text-amber-300 capitalize">
-                  {profile.gender}
-                </span>
-                <span className="px-2.5 py-1 rounded-lg bg-slate-800 border border-white/10 text-white flex items-center space-x-1">
-                  <MapPin className="w-3 h-3 text-cyan-400" />
-                  <span>{profile.city} ({weather?.temperature}°C, {weather?.conditionText})</span>
-                </span>
-              </div>
-
-              <button
-                onClick={() => setProfileModalOpen(true)}
-                className="px-3.5 py-1.5 rounded-xl bg-emerald-600/30 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-500/40 text-xs font-semibold transition-all"
-              >
-                Modify Age, Gender or Location ✎
-              </button>
-            </div>
-
             {/* TAB 1: COMPLETE MORNING-TO-NIGHT SCHEDULE (PRIMARY) */}
             {activeTab === 'schedule' && recommendations && (
               <ScheduleView
@@ -186,6 +174,8 @@ export default function App() {
                 onOpenProfile={() => setProfileModalOpen(true)}
                 onToggleScheduleItem={handleToggleScheduleItem}
                 completedIds={completedScheduleIds}
+                onOpenBioHack={() => setBioHackModalOpen(true)}
+                onOpenBiomechanics={() => setBiomechanicsModalOpen(true)}
               />
             )}
 
@@ -222,7 +212,7 @@ export default function App() {
                   <div>
                     <div className="flex items-center space-x-2 text-xs uppercase tracking-wider text-emerald-400 font-semibold">
                       <BookOpen className="w-3.5 h-3.5" />
-                      <span>Knowledge Base (No Scripture Verses)</span>
+                      <span>Knowledge Base (Practical Rules Only)</span>
                     </div>
                     <h2 className="text-xl sm:text-2xl font-bold text-white mt-1">
                       Islamic Wellness Rules × Medical Science
@@ -269,7 +259,7 @@ export default function App() {
               </div>
             )}
 
-            {/* TAB 4: SUNNAH SUPERFOODS */}
+            {/* TAB 4: WHOLESOME SUPERFOODS */}
             {activeTab === 'superfoods' && (
               <SuperfoodsGuide weather={weather} />
             )}
@@ -284,7 +274,7 @@ export default function App() {
 
       </main>
 
-      {/* Modern Clean Footer (Without Quranic Verses) */}
+      {/* Modern Clean Footer */}
       <footer className="mt-16 border-t border-white/10 bg-slate-950/80 py-8 text-center text-xs text-slate-500">
         <div className="max-w-7xl mx-auto px-4 space-y-2">
           <p className="font-serif font-bold text-slate-300 text-sm tracking-wider">
@@ -312,6 +302,16 @@ export default function App() {
         onClose={() => setAiModalOpen(false)}
         profile={profile}
         weather={weather || { temperature: 28, conditionText: 'Clear', humidity: 50, uvIndex: 6, aqi: 45 }}
+      />
+
+      <BioHackModal
+        isOpen={bioHackModalOpen}
+        onClose={() => setBioHackModalOpen(false)}
+      />
+
+      <BiomechanicsModal
+        isOpen={biomechanicsModalOpen}
+        onClose={() => setBiomechanicsModalOpen(false)}
       />
 
     </div>
